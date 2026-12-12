@@ -12,7 +12,6 @@ import hudson.tasks.Publisher;
 import hudson.tasks.Recorder;
 import jenkins.tasks.SimpleBuildStep;
 import net.sf.json.JSONObject;
-import org.apache.commons.lang.StringUtils;
 import org.jenkinsci.Symbol;
 import org.jenkinsci.plugins.pitmutation.targets.MutationStats;
 import org.jenkinsci.remoting.RoleChecker;
@@ -24,8 +23,10 @@ import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The type Pit publisher.
@@ -55,11 +56,35 @@ public class PitPublisher extends Recorder implements SimpleBuildStep {
         this.mutationStatsFile = mutationStatsFile;
         this.killRatioMustImprove = killRatioMustImprove;
         this.minimumKillRatio = minimumKillRatio;
-        this.buildConditions = new ArrayList<>();
-        this.buildConditions.add(percentageThreshold(minimumKillRatio));
+        updateBuildConditions();
+    }
+
+    /**
+     * Rebuild {@link #buildConditions} from the current {@link #minimumKillRatio} and {@link #killRatioMustImprove}.
+     * <p>
+     * Jenkins creates the publisher with the no-argument constructor and only afterwards calls the setters, so the
+     * conditions have to follow the settings whenever one of them changes. Otherwise they keep the constructor's
+     * defaults (no minimum, no improvement needed) and the build never fails.
+     */
+    private void updateBuildConditions() {
+        final List<Condition> conditions = new ArrayList<>();
+        conditions.add(percentageThreshold(minimumKillRatio));
         if (killRatioMustImprove) {
-            this.buildConditions.add(mustImprove());
+            conditions.add(mustImprove());
         }
+        this.buildConditions = conditions;
+    }
+
+    /**
+     * Jobs saved by earlier versions stored conditions built from the constructor's defaults, even though the
+     * configured values were stored correctly next to them. Rebuild the conditions when such a job is loaded so
+     * the saved settings take effect without having to re-save the job.
+     *
+     * @return this
+     */
+    protected Object readResolve() {
+        updateBuildConditions();
+        return this;
     }
 
     /**
@@ -82,11 +107,13 @@ public class PitPublisher extends Recorder implements SimpleBuildStep {
     @DataBoundSetter
     public void setMinimumKillRatio(final float minimumKillRatio) {
         this.minimumKillRatio = minimumKillRatio;
+        updateBuildConditions();
     }
 
     @DataBoundSetter
     public void setKillRatioMustImprove(final boolean killRatioMustImprove) {
         this.killRatioMustImprove = killRatioMustImprove;
+        updateBuildConditions();
     }
 
     @Override
@@ -148,21 +175,13 @@ public class PitPublisher extends Recorder implements SimpleBuildStep {
      * @param base        the base path of the report location
      */
     void publishReports(FilePath[] reports, FilePath buildTarget, final String base) {
+        final Set<String> usedModuleNames = new HashSet<>();
         for (int i = 0; i < reports.length; i++) {
             FilePath report = reports[i];
             listener.getLogger().println("Publishing mutation report: " + report.getRemote());
 
-            final String moduleName;
-            if (StringUtils.isBlank(base)) {
-                moduleName = String.valueOf(i == 0 ? null : i);
-            } else {
-                String[] partsFromRemoteWithoutBase = report.getRemote().replace(base, "").split("[/\\\\]");
-                if (partsFromRemoteWithoutBase.length > 1) {
-                    moduleName = partsFromRemoteWithoutBase[1];
-                } else {
-                    moduleName = String.valueOf(i == 0 ? null : i);
-                }
-            }
+            final String moduleName = ModuleNames.makeUnique(
+                ModuleNames.deriveModuleName(report.getRemote(), base, i), usedModuleNames, i);
             copyMutationReports(reports[i], buildTarget, String.format(MULTI_MODULE_REPORT_FORMAT, moduleName));
         }
     }

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shaped like the output of PIT 1.9.x, which replaced <index> and <block> with <indexes> and <blocks> (JENKINS-68990). -->
+<mutations>
+    <mutation detected='true' status='KILLED' numberOfTestsRun='2'>
+        <sourceFile>Calculator.java</sourceFile>
+        <mutatedClass>com.application.math.Calculator</mutatedClass>
+        <mutatedMethod>add</mutatedMethod>
+        <methodDescription>(II)I</methodDescription>
+        <lineNumber>12</lineNumber>
+        <mutator>org.pitest.mutationtest.engine.gregor.mutators.MathMutator</mutator>
+        <indexes>
+            <index>7</index>
+        </indexes>
+        <blocks>
+            <block>1</block>
+        </blocks>
+        <killingTest>com.application.math.CalculatorTest.addsNumbers(com.application.math.CalculatorTest)</killingTest>
+        <description>Replaced integer addition with subtraction</description>
+    </mutation>
+    <mutation detected='false' status='SURVIVED' numberOfTestsRun='2'>
+        <sourceFile>Calculator.java</sourceFile>
+        <mutatedClass>com.application.math.Calculator</mutatedClass>
+        <mutatedMethod>isPositive</mutatedMethod>
+        <methodDescription>(I)Z</methodDescription>
+        <lineNumber>20</lineNumber>
+        <mutator>org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator</mutator>
+        <indexes>
+            <index>3</index>
+            <index>4</index>
+        </indexes>
+        <blocks>
+            <block>0</block>
+            <block>1</block>
+        </blocks>
+        <killingTest/>
+        <description>changed conditional boundary</description>
+    </mutation>
+    <mutation detected='false' status='NO_COVERAGE' numberOfTestsRun='0'>
+        <sourceFile>Formatter.java</sourceFile>
+        <mutatedClass>com.application.text.Formatter</mutatedClass>
+        <mutatedMethod>format</mutatedMethod>
+        <methodDescription>(Ljava/lang/String;)Ljava/lang/String;</methodDescription>
+        <lineNumber>8</lineNumber>
+        <mutator>org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator</mutator>
+        <indexes>
+            <index>1</index>
+        </indexes>
+        <blocks>
+            <block>0</block>
+        </blocks>
+        <killingTest/>
+        <description>replaced return value with &quot;&quot; for com/application/text/Formatter::format</description>
+    </mutation>
+    <mutation detected='true' status='TIMED_OUT' numberOfTestsRun='1'>
+        <sourceFile>Formatter.java</sourceFile>
+        <mutatedClass>com.application.text.Formatter</mutatedClass>
+        <mutatedMethod>repeat</mutatedMethod>
+        <methodDescription>(Ljava/lang/String;I)Ljava/lang/String;</methodDescription>
+        <lineNumber>15</lineNumber>
+        <mutator>org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator</mutator>
+        <indexes>
+            <index>2</index>
+        </indexes>
+        <blocks>
+            <block>2</block>
+        </blocks>
+        <!-- An element this version of the plugin knows nothing about, as a future PIT release might add. -->
+        <somethingNewInAFutureRelease>
+            <nested>value</nested>
+        </somethingNewInAFutureRelease>
+        <killingTest/>
+        <description>negated conditional</description>
+    </mutation>
+</mutations>

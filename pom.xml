@@ -9,7 +9,7 @@
     </parent>
 
     <artifactId>pitmutation</artifactId>
-    <version>1.0-19-SNAPSHOT</version>
+    <version>${revision}.${changelist}</version>
     <name>Jenkins PIT Mutation Plugin</name>
     <packaging>hpi</packaging>
     <url>https://wiki.jenkins-ci.org/display/JENKINS/pitmutation</url>
@@ -30,9 +30,13 @@
     </scm>
 
     <properties>
+        <revision>1.0.19</revision>
+        <changelist>-SNAPSHOT</changelist>
         <gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo>
         <!-- https://www.jenkins.io/doc/developer/plugin-development/choosing-jenkins-baseline/ -->
         <jenkins.version>2.528.3</jenkins.version>
+        <!-- commons-digester3 and its transitive dependencies are the only libraries bundled into the plugin. -->
+        <hpi.bundledArtifacts>asm,cglib,commons-beanutils,commons-digester3</hpi.bundledArtifacts>
     </properties>
 
     <developers>
@@ -78,11 +82,13 @@
         <dependency>
             <groupId>org.jenkins-ci</groupId>
             <artifactId>symbol-annotation</artifactId>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.google.code.findbugs</groupId>
             <artifactId>jsr305</artifactId>
             <version>3.0.2</version>
+            <scope>provided</scope>
         </dependency>
 
         <dependency>

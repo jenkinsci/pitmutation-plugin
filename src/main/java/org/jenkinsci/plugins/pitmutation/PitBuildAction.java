@@ -5,6 +5,7 @@ import hudson.model.HealthReport;
 import hudson.model.HealthReportingAction;
 import hudson.model.Result;
 import hudson.model.Run;
+import jenkins.model.RunAction2;
 import hudson.util.ChartUtil;
 import hudson.util.DataSetBuilder;
 import lombok.Getter;
@@ -32,16 +33,36 @@ import java.util.regex.Pattern;
  * @author edward
  */
 @Slf4j
-public class PitBuildAction implements HealthReportingAction, StaplerProxy {
+public class PitBuildAction implements HealthReportingAction, RunAction2, StaplerProxy {
 
     private static final Pattern MUTATION_REPORT_PATTERN = Pattern.compile(".*mutation-report-([^/\\\\]*).*");
 
+    /**
+     * The build this action belongs to. Transient because Jenkins must not save references to other model objects
+     * inside a build's {@code build.xml}; it is handed back by {@link #onAttached(Run)} and {@link #onLoad(Run)}.
+     */
     @Getter
-    private Run<?, ?> owner;
-    private Map<String, MutationReport> reports;
+    private transient Run<?, ?> owner;
+    /**
+     * Parsed from the {@code mutation-report-*} folders of the build the first time they are needed, see
+     * {@link #getReports()}. Transient so that Jenkins does not also copy every mutation into the build's
+     * {@code build.xml}, where it would only duplicate the report files and make the file large. Builds saved by
+     * earlier versions may still contain the element; Jenkins ignores it when loading.
+     */
+    private transient Map<String, MutationReport> reports;
 
     public PitBuildAction(Run<?, ?> owner) {
         this.owner = owner;
+    }
+
+    @Override
+    public void onAttached(Run<?, ?> run) {
+        this.owner = run;
+    }
+
+    @Override
+    public void onLoad(Run<?, ?> run) {
+        this.owner = run;
     }
 
     public PitBuildAction getPreviousAction() {

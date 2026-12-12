@@ -1,6 +1,7 @@
 package org.jenkinsci.plugins.pitmutation;
 
 import org.apache.commons.digester3.Digester;
+import org.apache.commons.digester3.SetNestedPropertiesRule;
 import org.jenkinsci.plugins.pitmutation.targets.MutationStats;
 import org.xml.sax.SAXException;
 
@@ -32,7 +33,12 @@ public class MutationReport {
         digester.addObjectCreate("mutations/mutation", Mutation.class);
         digester.addSetNext("mutations/mutation", "addMutation", "org.jenkinsci.plugins.pitmutation.Mutation");
         digester.addSetProperties("mutations/mutation");
-        digester.addSetNestedProperties("mutations/mutation");
+        // PIT adds elements to its XML between releases (1.9.0 added <indexes> and <blocks>, and the full mutation
+        // matrix adds more). By default an element that Mutation has no property for makes parsing fail with
+        // "Bean has no property named ...", so skip the ones we don't use instead.
+        SetNestedPropertiesRule nestedProperties = new SetNestedPropertiesRule();
+        nestedProperties.setAllowUnknownChildElements(true);
+        digester.addRule("mutations/mutation", nestedProperties);
 
         MutationReport report = digester.parse(input);
         report.mutationsByClass.forEach((className, mutations) -> {
