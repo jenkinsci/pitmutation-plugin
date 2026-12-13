@@ -9,7 +9,9 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
-import static org.junit.Assert.*;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -75,9 +77,9 @@ public class PitPublisherTest {
         final float TOO_LOW_RATIO = 0.2f;
         setupBoilderPlateMocks();
         Mockito.when(stats.getKillPercent()).thenReturn(TOO_LOW_RATIO);
-        assertEquals(Result.FAILURE, publisher.decideBuildResult(action));
-        assertFalse(publisherTSS.infoImproveLogged);
-        assertTrue(publisherTSS.infoPercentLogged);
+        assertThat(publisher.decideBuildResult(action), equalTo(Result.FAILURE));
+        assertThat(publisherTSS.infoImproveLogged, is(false));
+        assertThat(publisherTSS.infoPercentLogged, is(true));
     }
 
     @Test
@@ -86,8 +88,8 @@ public class PitPublisherTest {
         final float BIGGER_RATIO = MINIMUM_KILL_RATIO + 0.2f;
         setupBoilderPlateMocks();
         Mockito.when(stats.getKillPercent()).thenReturn(MINIMUM_KILL_RATIO, BIGGER_RATIO);
-        assertEquals(Result.SUCCESS, publisher.decideBuildResult(action));
-        assertEquals(Result.SUCCESS, publisher.decideBuildResult(action));
+        assertThat(publisher.decideBuildResult(action), equalTo(Result.SUCCESS));
+        assertThat(publisher.decideBuildResult(action), equalTo(Result.SUCCESS));
     }
 
     @Test
@@ -96,7 +98,7 @@ public class PitPublisherTest {
         final float BIGGER_RATIO = MINIMUM_KILL_RATIO + 0.2f;
         setupBoilderPlateMocks();
         Mockito.when(stats.getKillPercent()).thenReturn(BIGGER_RATIO);
-        assertEquals(Result.SUCCESS, publisher.decideBuildResult(action));
+        assertThat(publisher.decideBuildResult(action), equalTo(Result.SUCCESS));
     }
 
     @Test
@@ -115,9 +117,9 @@ public class PitPublisherTest {
             MINIMUM_KILL_RATIO + 0.5f, // equal
             MINIMUM_KILL_RATIO + 0.4f); //previous is worse
 
-        assertEquals(Result.UNSTABLE, publisher.decideBuildResult(action)); //previous is better
-        assertEquals(Result.SUCCESS, publisher.decideBuildResult(action)); // previous is equal
-        assertEquals(Result.SUCCESS, publisher.decideBuildResult(action)); //previous is worse
+        assertThat(publisher.decideBuildResult(action), equalTo(Result.UNSTABLE)); //previous is better
+        assertThat(publisher.decideBuildResult(action), equalTo(Result.SUCCESS)); // previous is equal
+        assertThat(publisher.decideBuildResult(action), equalTo(Result.SUCCESS)); //previous is worse
     }
 
     private void setupPercentKillRatioOK() {
